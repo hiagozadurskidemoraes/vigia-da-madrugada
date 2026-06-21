@@ -473,17 +473,40 @@ while executando:
                 pos_y = ALTURA - IMG_INIMIGO.get_height() - 80
                 TELA.blit(IMG_INIMIGO, (pos_x, pos_y))
 
-            faixa_botoes = pygame.Surface((LARGURA, 50), pygame.SRCALPHA)
+            faixa_botoes = pygame.Surface((LARGURA, 100), pygame.SRCALPHA)
             faixa_botoes.fill((0, 0, 0, 170))
-            TELA.blit(faixa_botoes, (0, ALTURA - 50))
-            largura_item = LARGURA // 5
-            x = 0
-            for chave in ["cam1", "cam2", "cam3", "porta_esq", "porta_dir"]:
-                cor = (255, 220, 0) if chave == jogo.camera_selecionada else (200, 200, 200)
-                numero = {"cam1": "1", "cam2": "2", "cam3": "3", "porta_esq": "4", "porta_dir": "5"}[chave]
-                render = fonte_hud_pequena.render(numero, True, cor)
-                TELA.blit(render, (x + largura_item // 2 - render.get_width() // 2, ALTURA - 38))
-                x += largura_item
+            TELA.blit(faixa_botoes, (0, ALTURA - 100))
+
+            posicoes_mapa = {
+                "porta_esq": (90, ALTURA - 50),
+                "cam3": (300, ALTURA - 50),
+                "cam1": (500, ALTURA - 50),
+                "cam2": (700, ALTURA - 50),
+                "porta_dir": (910, ALTURA - 50),
+            }
+            conexoes_mapa = [
+                ("porta_esq", "cam3"), ("cam3", "cam1"),
+                ("cam1", "cam2"), ("cam2", "porta_dir"),
+            ]
+            nomes_mapa = {
+                "porta_esq": ["4", "Porta Esq."], "cam3": ["3", "Corr. Oeste"],
+                "cam1": ["1", "Salão"], "cam2": ["2", "Corr. Leste"],
+                "porta_dir": ["5", "Porta Dir."],
+            }
+
+            for a, b in conexoes_mapa:
+                pygame.draw.line(TELA, (80, 75, 78), posicoes_mapa[a], posicoes_mapa[b], 3)
+
+            for chave, pos in posicoes_mapa.items():
+                selecionada = chave == jogo.camera_selecionada
+                cor_caixa = (255, 200, 0) if selecionada else (50, 45, 48)
+                cor_texto = (20, 20, 20) if selecionada else (220, 220, 220)
+                rect = pygame.Rect(pos[0] - 45, pos[1] - 25, 90, 50)
+                pygame.draw.rect(TELA, cor_caixa, rect, border_radius=6)
+                pygame.draw.rect(TELA, (120, 115, 118), rect, 2, border_radius=6)
+                numero, nome = nomes_mapa[chave]
+                render_nome = fonte_hud_pequena.render(nome, True, cor_texto)
+                TELA.blit(render_nome, (pos[0] - render_nome.get_width() // 2, pos[1] - 8))
         else:
             TELA.blit(IMG_ESCRITORIO, (0, 0))
 
